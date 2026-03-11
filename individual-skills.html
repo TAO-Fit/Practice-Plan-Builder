@@ -7,8 +7,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --bg:#0d0d0d; --panel:#141414; --panel2:#1a1a1a; --border:#2a2a2a; --border2:#333; --accent:#f0a500; --text:#e8e8e8; --muted:#666; --muted2:#888; --radius:5px; --nav-h:52px; }
+:root {
+  --bg: #0d0d0d; --panel: #141414; --panel2: #1a1a1a;
+  --border: #2a2a2a; --border2: #333;
+  --accent: #f0a500; --accent2: #d49000;
+  --green: #4caf50;
+  --text: #e8e8e8; --muted: #666; --muted2: #888;
+  --blue: #4a9eff; --radius: 5px; --nav-h: 52px;
+}
 body { font-family:'Barlow',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:13px; }
+
 .nav { position:fixed; top:0; left:0; right:0; z-index:100; height:var(--nav-h); background:#0a0a0a; border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 20px; gap:0; }
 .nav-brand { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:800; letter-spacing:1px; color:var(--accent); text-transform:uppercase; text-decoration:none; white-space:nowrap; margin-right:8px; }
 .nav-divider { width:1px; height:24px; background:var(--border); margin:0 12px; flex-shrink:0; }
@@ -16,35 +24,842 @@ body { font-family:'Barlow',sans-serif; background:var(--bg); color:var(--text);
 .nav-link { font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:600; letter-spacing:1px; color:var(--muted2); text-transform:uppercase; text-decoration:none; padding:6px 12px; border-radius:var(--radius); white-space:nowrap; transition:all 0.15s; border:1px solid transparent; }
 .nav-link:hover { color:var(--text); background:var(--panel2); }
 .nav-link.active { color:var(--accent); border-color:rgba(240,165,0,0.3); background:rgba(240,165,0,0.06); }
-.page { padding-top:var(--nav-h); display:flex; align-items:center; justify-content:center; min-height:100vh; }
-.coming-soon { text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px; }
-.coming-soon-icon { font-size:48px; }
-.coming-soon-title { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:2px; }
-.coming-soon-sub { font-size:13px; color:var(--muted2); max-width:320px; line-height:1.6; }
-.back-link { font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:600; letter-spacing:1px; color:var(--muted2); text-decoration:none; padding:7px 14px; border:1px solid var(--border2); border-radius:var(--radius); transition:all 0.15s; text-transform:uppercase; margin-top:8px; }
-.back-link:hover { border-color:#555; color:var(--text); }
+
+.page { padding-top:var(--nav-h); display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+.layout { display:grid; grid-template-columns:300px 1fr 320px; flex:1; overflow:hidden; }
+
+.panel { background:var(--panel); border-right:1px solid var(--border); overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:14px; }
+.panel.right { border-right:none; border-left:1px solid var(--border); }
+
+.panel-title { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }
+.section-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:600; letter-spacing:1.5px; color:var(--muted2); text-transform:uppercase; margin-bottom:7px; }
+.divider { height:1px; background:var(--border); flex-shrink:0; }
+
+/* Tier buttons */
+.tier-row { display:flex; gap:6px; }
+.tier-btn { flex:1; padding:7px 0; background:var(--panel2); border:1px solid var(--border2); color:var(--muted2); font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; cursor:pointer; border-radius:var(--radius); transition:all 0.15s; text-align:center; }
+.tier-btn:hover { border-color:#555; color:var(--text); }
+.tier-btn.active { background:var(--accent); border-color:var(--accent); color:#000; }
+
+/* Make targets */
+.targets-table { width:100%; border-collapse:collapse; }
+.targets-table th { font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); padding:4px 6px; text-align:left; border-bottom:1px solid var(--border); }
+.targets-table td { padding:5px 6px; font-size:12px; vertical-align:middle; border-bottom:1px solid var(--border); }
+.targets-table tr:last-child td { border-bottom:none; }
+.targets-table td:first-child { color:var(--muted2); font-size:11px; }
+.make-input { width:48px; background:#111; border:1px solid var(--border2); color:var(--text); font-size:12px; padding:3px 6px; border-radius:3px; text-align:center; font-family:'Barlow',sans-serif; }
+.make-input:focus { outline:none; border-color:var(--accent); }
+
+/* Finisher spots */
+.spot-list { display:flex; flex-direction:column; gap:4px; }
+.spot-item { background:var(--panel2); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.spot-header { display:flex; align-items:center; justify-content:space-between; padding:7px 10px; cursor:pointer; user-select:none; }
+.spot-header:hover { background:rgba(255,255,255,0.03); }
+.spot-name { font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; color:var(--text); letter-spacing:0.5px; }
+.spot-toggle { font-size:10px; color:var(--muted); transition:transform 0.15s; }
+.spot-item.open .spot-toggle { transform:rotate(180deg); }
+.spot-body { display:none; padding:10px; border-top:1px solid var(--border); }
+.spot-item.open .spot-body { display:block; }
+.move-list { display:flex; flex-direction:column; gap:4px; }
+.move-item { display:flex; align-items:center; gap:9px; padding:5px 8px; background:var(--panel); border:1px solid var(--border); border-radius:3px; cursor:pointer; user-select:none; transition:border-color 0.12s; }
+.move-item:hover { border-color:#444; }
+.move-item.on { border-color:var(--green); background:rgba(76,175,80,0.06); }
+.move-dot { width:7px; height:7px; border-radius:50%; border:1.5px solid var(--muted); flex-shrink:0; transition:all 0.12s; }
+.move-item.on .move-dot { background:var(--green); border-color:var(--green); }
+.move-lbl { font-size:12px; color:var(--muted2); }
+.move-item.on .move-lbl { color:var(--text); }
+
+/* Shooting spots */
+.shoot-spot-list { display:flex; flex-direction:column; gap:4px; }
+.shoot-spot-item { display:flex; align-items:center; gap:9px; padding:7px 10px; background:var(--panel2); border:1px solid var(--border); border-radius:var(--radius); cursor:pointer; user-select:none; transition:border-color 0.12s; }
+.shoot-spot-item:hover { border-color:#444; }
+.shoot-spot-item.on { border-color:var(--accent); background:rgba(240,165,0,0.05); }
+.ss-dot { width:8px; height:8px; border-radius:50%; border:1.5px solid var(--muted); flex-shrink:0; }
+.shoot-spot-item.on .ss-dot { background:var(--accent); border-color:var(--accent); }
+.ss-lbl { flex:1; font-size:12px; color:var(--muted2); }
+.shoot-spot-item.on .ss-lbl { color:var(--text); }
+
+/* Output area - center */
+.output-area { background:#111; overflow-y:auto; padding:24px; display:flex; flex-direction:column; gap:20px; }
+.out-card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.out-card-header { padding:10px 14px; background:rgba(240,165,0,0.07); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.out-card-title { font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); }
+.out-card-body { padding:14px; }
+
+/* Targets display */
+.out-targets-table { width:100%; border-collapse:collapse; }
+.out-targets-table th { font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); padding:4px 8px; text-align:left; border-bottom:1px solid var(--border); }
+.out-targets-table td { padding:6px 8px; font-size:12px; border-bottom:1px solid var(--border); }
+.out-targets-table tr:last-child td { border-bottom:none; }
+.out-targets-table td:first-child { color:var(--muted2); width:110px; }
+.tier-val { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; }
+.tv-beg { color:#4a9eff; }
+.tv-int { color:#f0a500; }
+.tv-adv { color:#4caf50; }
+
+/* Drill cards */
+.drill-cards { display:flex; flex-direction:column; gap:10px; }
+.drill-card { background:var(--panel2); border:1px solid var(--border2); border-radius:var(--radius); padding:12px 14px; }
+.drill-card-spot { font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted2); margin-bottom:6px; }
+.drill-card-moves { display:flex; flex-wrap:wrap; gap:5px; }
+.move-tag { padding:3px 8px; background:rgba(76,175,80,0.12); border:1px solid rgba(76,175,80,0.3); border-radius:3px; font-size:11px; color:var(--green); font-family:'Barlow Condensed',sans-serif; font-weight:600; }
+.drill-card-moves.shooting .move-tag { background:rgba(240,165,0,0.1); border-color:rgba(240,165,0,0.3); color:var(--accent); }
+
+.empty-state { padding:24px; text-align:center; color:var(--muted); font-size:12px; line-height:1.6; }
+
+/* Right panel */
+.btn-primary { width:100%; padding:11px; background:var(--accent); border:none; color:#000; font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:800; letter-spacing:2px; cursor:pointer; border-radius:var(--radius); text-transform:uppercase; transition:background 0.15s; }
+.btn-primary:hover { background:var(--accent2); }
+.btn-sm { flex:1; padding:8px; background:var(--panel2); border:1px solid var(--border2); color:var(--muted2); font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:600; letter-spacing:1px; cursor:pointer; border-radius:var(--radius); transition:all 0.15s; text-transform:uppercase; }
+.btn-sm:hover { border-color:#555; color:var(--text); }
+.btn-sm.full { width:100%; flex:none; }
+.action-row { display:flex; gap:8px; }
+
+.saved-item { display:flex; align-items:center; justify-content:space-between; padding:7px 10px; background:var(--panel2); border:1px solid var(--border); border-radius:var(--radius); }
+.saved-name { font-size:12px; color:var(--text); flex:1; }
+.saved-load { font-size:10px; color:var(--blue); cursor:pointer; margin-left:8px; }
+.saved-load:hover { text-decoration:underline; }
+.saved-del { font-size:11px; color:var(--muted); cursor:pointer; margin-left:6px; }
+.saved-del:hover { color:#ff5555; }
+
+.plan-item { display:flex; align-items:center; gap:8px; padding:8px 10px; background:var(--panel2); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:4px; cursor:grab; user-select:none; }
+.plan-item:active { cursor:grabbing; opacity:0.7; }
+.plan-item.drag-over { border-color:var(--accent); }
+.plan-drag-handle { color:var(--muted); font-size:13px; flex-shrink:0; }
+.plan-item-name { flex:1; font-size:12px; color:var(--text); font-weight:600; }
+.plan-item-dur { font-size:11px; color:var(--muted2); white-space:nowrap; }
+.plan-item-remove { font-size:11px; color:var(--muted); cursor:pointer; padding:0 2px; flex-shrink:0; }
+.plan-item-remove:hover { color:#ff5555; }
+
+.plan-total { font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:1px; color:var(--muted2); text-transform:uppercase; padding:6px 0 2px; }
 </style>
 </head>
 <body>
+
 <nav class="nav">
   <a class="nav-brand" href="index.html">AWS Basketball</a>
   <div class="nav-divider"></div>
   <div class="nav-links">
     <a class="nav-link" href="index.html">Practice Planner</a>
-    <a class="nav-link " href="team-offense.html">Team Offense</a>
-    <a class="nav-link " href="team-defense.html">Team Defense</a>
+    <a class="nav-link" href="team-offense.html">Team Offense</a>
+    <a class="nav-link" href="team-defense.html">Team Defense</a>
     <a class="nav-link active" href="individual-skills.html">Individual Skills</a>
-    <a class="nav-link " href="competitive.html">Competitive</a>
-    <a class="nav-link " href="strength-conditioning.html">S&amp;C</a>
+    <a class="nav-link" href="competitive.html">Competitive</a>
+    <a class="nav-link" href="strength-conditioning.html">S&amp;C</a>
   </div>
 </nav>
+
 <div class="page">
-  <div class="coming-soon">
-    <div class="coming-soon-icon">🏀</div>
-    <div class="coming-soon-title">Individual Skills</div>
-    <div class="coming-soon-sub">Ball handling, shooting, finishing, rebounding, and individual defense drill builder. Coming soon.</div>
-    <a class="back-link" href="index.html">← Back to Practice Planner</a>
+<div class="layout">
+
+  <!-- LEFT PANEL: Builder Controls -->
+  <div class="panel">
+    <div class="panel-title">Session Setup</div>
+
+    <!-- Tier -->
+    <div>
+      <div class="section-label">Tier</div>
+      <div class="tier-row">
+        <button class="tier-btn active" data-tier="all">All</button>
+        <button class="tier-btn" data-tier="beg">Beg</button>
+        <button class="tier-btn" data-tier="int">Int</button>
+        <button class="tier-btn" data-tier="adv">Adv</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Make Targets -->
+    <div>
+      <div class="section-label">Make Targets</div>
+      <table class="targets-table">
+        <thead>
+          <tr>
+            <th>Skill</th>
+            <th>Beg</th>
+            <th>Int</th>
+            <th>Adv</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Form Shooting</td>
+            <td><input class="make-input" data-skill="form" data-tier="beg" type="number" min="1" value="25"></td>
+            <td><input class="make-input" data-skill="form" data-tier="int" type="number" min="1" value="50"></td>
+            <td><input class="make-input" data-skill="form" data-tier="adv" type="number" min="1" value="75"></td>
+          </tr>
+          <tr>
+            <td>Free Throws</td>
+            <td><input class="make-input" data-skill="ft" data-tier="beg" type="number" min="1" value="10"></td>
+            <td><input class="make-input" data-skill="ft" data-tier="int" type="number" min="1" value="25"></td>
+            <td><input class="make-input" data-skill="ft" data-tier="adv" type="number" min="1" value="50"></td>
+          </tr>
+          <tr>
+            <td>Finishers</td>
+            <td><input class="make-input" data-skill="fin" data-tier="beg" type="number" min="1" value="3"></td>
+            <td><input class="make-input" data-skill="fin" data-tier="int" type="number" min="1" value="5"></td>
+            <td><input class="make-input" data-skill="fin" data-tier="adv" type="number" min="1" value="5"></td>
+          </tr>
+          <tr>
+            <td>Shooting</td>
+            <td><input class="make-input" data-skill="shoot" data-tier="beg" type="number" min="1" value="3"></td>
+            <td><input class="make-input" data-skill="shoot" data-tier="int" type="number" min="1" value="5"></td>
+            <td><input class="make-input" data-skill="shoot" data-tier="adv" type="number" min="1" value="5"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Finisher Spots -->
+    <div>
+      <div class="section-label">Finishers — by Spot</div>
+      <div class="spot-list" id="finisher-spots">
+
+        <div class="spot-item open" data-spot="wing">
+          <div class="spot-header">
+            <span class="spot-name">Wing</span>
+            <span class="spot-toggle">▼</span>
+          </div>
+          <div class="spot-body">
+            <div class="move-list">
+              <div class="move-item on" data-move="Lay up (right hand)"><div class="move-dot"></div><span class="move-lbl">Lay up (right hand)</span></div>
+              <div class="move-item on" data-move="Lay up (left hand)"><div class="move-dot"></div><span class="move-lbl">Lay up (left hand)</span></div>
+              <div class="move-item" data-move="Finger roll"><div class="move-dot"></div><span class="move-lbl">Finger roll</span></div>
+              <div class="move-item" data-move="Stride stop"><div class="move-dot"></div><span class="move-lbl">Stride stop</span></div>
+              <div class="move-item" data-move="Double pump fake"><div class="move-dot"></div><span class="move-lbl">Double pump fake</span></div>
+              <div class="move-item" data-move="Pro hop"><div class="move-dot"></div><span class="move-lbl">Pro hop</span></div>
+              <div class="move-item" data-move="Euro step"><div class="move-dot"></div><span class="move-lbl">Euro step</span></div>
+              <div class="move-item" data-move="Spin"><div class="move-dot"></div><span class="move-lbl">Spin</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spot-item" data-spot="corner">
+          <div class="spot-header">
+            <span class="spot-name">Corner</span>
+            <span class="spot-toggle">▼</span>
+          </div>
+          <div class="spot-body">
+            <div class="move-list">
+              <div class="move-item" data-move="Inside hand"><div class="move-dot"></div><span class="move-lbl">Inside hand</span></div>
+              <div class="move-item" data-move="Reverse"><div class="move-dot"></div><span class="move-lbl">Reverse</span></div>
+              <div class="move-item" data-move="Pro hop"><div class="move-dot"></div><span class="move-lbl">Pro hop</span></div>
+              <div class="move-item" data-move="Spin"><div class="move-dot"></div><span class="move-lbl">Spin</span></div>
+              <div class="move-item" data-move="Euro step"><div class="move-dot"></div><span class="move-lbl">Euro step</span></div>
+              <div class="move-item" data-move="Stride stop"><div class="move-dot"></div><span class="move-lbl">Stride stop</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spot-item" data-spot="elbow">
+          <div class="spot-header">
+            <span class="spot-name">Elbow</span>
+            <span class="spot-toggle">▼</span>
+          </div>
+          <div class="spot-body">
+            <div class="move-list">
+              <div class="move-item" data-move="Pro hop"><div class="move-dot"></div><span class="move-lbl">Pro hop</span></div>
+              <div class="move-item" data-move="Spin"><div class="move-dot"></div><span class="move-lbl">Spin</span></div>
+              <div class="move-item" data-move="Stride stop"><div class="move-dot"></div><span class="move-lbl">Stride stop</span></div>
+              <div class="move-item" data-move="Euro step"><div class="move-dot"></div><span class="move-lbl">Euro step</span></div>
+              <div class="move-item" data-move="Floater"><div class="move-dot"></div><span class="move-lbl">Floater</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spot-item" data-spot="top-key">
+          <div class="spot-header">
+            <span class="spot-name">Top of Key</span>
+            <span class="spot-toggle">▼</span>
+          </div>
+          <div class="spot-body">
+            <div class="move-list">
+              <div class="move-item" data-move="Pro hop"><div class="move-dot"></div><span class="move-lbl">Pro hop</span></div>
+              <div class="move-item" data-move="Spin"><div class="move-dot"></div><span class="move-lbl">Spin</span></div>
+              <div class="move-item" data-move="Stride stop"><div class="move-dot"></div><span class="move-lbl">Stride stop</span></div>
+              <div class="move-item" data-move="Euro step"><div class="move-dot"></div><span class="move-lbl">Euro step</span></div>
+              <div class="move-item" data-move="Floater"><div class="move-dot"></div><span class="move-lbl">Floater</span></div>
+              <div class="move-item" data-move="Pull-up"><div class="move-dot"></div><span class="move-lbl">Pull-up</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spot-item" data-spot="post">
+          <div class="spot-header">
+            <span class="spot-name">Post / Short Corner</span>
+            <span class="spot-toggle">▼</span>
+          </div>
+          <div class="spot-body">
+            <div class="move-list">
+              <div class="move-item" data-move="Drop step (baseline)"><div class="move-dot"></div><span class="move-lbl">Drop step (baseline)</span></div>
+              <div class="move-item" data-move="Drop step (middle)"><div class="move-dot"></div><span class="move-lbl">Drop step (middle)</span></div>
+              <div class="move-item" data-move="Inside hand"><div class="move-dot"></div><span class="move-lbl">Inside hand</span></div>
+              <div class="move-item" data-move="Reverse"><div class="move-dot"></div><span class="move-lbl">Reverse</span></div>
+              <div class="move-item" data-move="Up and under"><div class="move-dot"></div><span class="move-lbl">Up and under</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Shooting Spots -->
+    <div>
+      <div class="section-label">Shooting Spots</div>
+      <div class="shoot-spot-list" id="shooting-spots">
+        <div class="shoot-spot-item on" data-spot="Free throw line"><div class="ss-dot"></div><span class="ss-lbl">Free throw line</span></div>
+        <div class="shoot-spot-item" data-spot="Left elbow middy"><div class="ss-dot"></div><span class="ss-lbl">Left elbow middy</span></div>
+        <div class="shoot-spot-item" data-spot="Right elbow middy"><div class="ss-dot"></div><span class="ss-lbl">Right elbow middy</span></div>
+        <div class="shoot-spot-item" data-spot="Left wing 3"><div class="ss-dot"></div><span class="ss-lbl">Left wing 3</span></div>
+        <div class="shoot-spot-item" data-spot="Right wing 3"><div class="ss-dot"></div><span class="ss-lbl">Right wing 3</span></div>
+        <div class="shoot-spot-item" data-spot="Left corner 3"><div class="ss-dot"></div><span class="ss-lbl">Left corner 3</span></div>
+        <div class="shoot-spot-item" data-spot="Right corner 3"><div class="ss-dot"></div><span class="ss-lbl">Right corner 3</span></div>
+        <div class="shoot-spot-item" data-spot="Top of key 3"><div class="ss-dot"></div><span class="ss-lbl">Top of key 3</span></div>
+        <div class="shoot-spot-item" data-spot="Left short mid"><div class="ss-dot"></div><span class="ss-lbl">Left short mid</span></div>
+        <div class="shoot-spot-item" data-spot="Right short mid"><div class="ss-dot"></div><span class="ss-lbl">Right short mid</span></div>
+        <div class="shoot-spot-item" data-spot="5 Spot Middys"><div class="ss-dot"></div><span class="ss-lbl">5 Spot Middys</span></div>
+        <div class="shoot-spot-item" data-spot="Signature shooting"><div class="ss-dot"></div><span class="ss-lbl">Signature shooting</span></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Duration -->
+    <div>
+      <div class="section-label">Session Duration</div>
+      <select id="dur-sel" style="width:100%;background:#111;border:1px solid var(--border2);color:var(--text);padding:6px 8px;border-radius:var(--radius);font-family:'Barlow',sans-serif;font-size:12px;cursor:pointer;appearance:none;">
+        <option>45 minutes</option>
+        <option selected>60 minutes</option>
+        <option>75 minutes</option>
+        <option>90 minutes</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- CENTER: Session Output -->
+  <div class="output-area" id="output-area">
+
+    <div class="out-card" id="out-targets">
+      <div class="out-card-header">
+        <span class="out-card-title">Targets</span>
+      </div>
+      <div class="out-card-body">
+        <table class="out-targets-table">
+          <thead>
+            <tr>
+              <th>Skill</th>
+              <th>Beginner</th>
+              <th>Intermediate</th>
+              <th>Advanced</th>
+            </tr>
+          </thead>
+          <tbody id="targets-out"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="out-card" id="out-finishers">
+      <div class="out-card-header">
+        <span class="out-card-title">Finishers</span>
+        <span style="font-size:11px;color:var(--muted2);" id="fin-make-note"></span>
+      </div>
+      <div class="out-card-body">
+        <div class="drill-cards" id="finisher-out"></div>
+      </div>
+    </div>
+
+    <div class="out-card" id="out-shooting">
+      <div class="out-card-header">
+        <span class="out-card-title">Shooting</span>
+        <span style="font-size:11px;color:var(--muted2);" id="shoot-make-note"></span>
+      </div>
+      <div class="out-card-body">
+        <div class="drill-cards" id="shooting-out"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel right">
+    <div class="panel-title">Session</div>
+
+    <button class="btn-primary" id="add-plan-btn">+ Add to Plan</button>
+
+    <div class="divider"></div>
+
+    <div class="action-row">
+      <button class="btn-sm" id="copy-btn">Copy Text</button>
+      <button class="btn-sm" id="save-btn">Save</button>
+      <button class="btn-sm" id="clear-btn">Clear</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div>
+      <div class="section-label" style="margin-bottom:8px;">Saved Sessions</div>
+      <div id="saved-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div>
+      <div class="section-label" style="margin-bottom:8px;">Practice Plan</div>
+      <div id="plan-list"></div>
+      <div class="plan-total" id="plan-total"></div>
+      <div class="action-row" style="margin-top:8px;">
+        <button class="btn-sm" id="copy-plan-btn">Copy Plan</button>
+        <button class="btn-sm" id="clear-plan-btn">Clear Plan</button>
+      </div>
+    </div>
+
   </div>
 </div>
+</div>
+
+<script>
+'use strict';
+document.addEventListener('DOMContentLoaded', function() {
+
+  var PLAN_KEY = 'aws_bb_plan';
+  var LIB_KEY = 'aws_bb_skills_lib';
+
+  // --- Tier selection ---
+  var currentTier = 'all';
+  document.querySelectorAll('.tier-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tier-btn').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentTier = btn.dataset.tier;
+      renderOutput();
+    });
+  });
+
+  // --- Spot accordion ---
+  document.querySelectorAll('.spot-header').forEach(function(h) {
+    h.addEventListener('click', function() {
+      var item = h.closest('.spot-item');
+      item.classList.toggle('open');
+    });
+  });
+
+  // --- Move toggles (finishers) ---
+  document.querySelectorAll('#finisher-spots .move-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+      item.classList.toggle('on');
+      renderOutput();
+    });
+  });
+
+  // --- Shooting spot toggles ---
+  document.querySelectorAll('#shooting-spots .shoot-spot-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+      item.classList.toggle('on');
+      renderOutput();
+    });
+  });
+
+  // --- Make input changes ---
+  document.querySelectorAll('.make-input').forEach(function(inp) {
+    inp.addEventListener('input', renderOutput);
+  });
+
+  // --- Duration change ---
+  document.getElementById('dur-sel').addEventListener('change', renderOutput);
+
+  // --- Render output ---
+  function getMake(skill, tier) {
+    var inp = document.querySelector('.make-input[data-skill="'+skill+'"][data-tier="'+tier+'"]');
+    return inp ? (parseInt(inp.value)||0) : 0;
+  }
+
+  function renderOutput() {
+    renderTargets();
+    renderFinishers();
+    renderShooting();
+  }
+
+  function renderTargets() {
+    var skills = [
+      { key:'form', label:'Form Shooting' },
+      { key:'ft',   label:'Free Throws' },
+      { key:'fin',  label:'Finishers' },
+      { key:'shoot',label:'Shooting' }
+    ];
+    var tbody = document.getElementById('targets-out');
+    tbody.innerHTML = '';
+    skills.forEach(function(s) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>'+s.label+'</td>' +
+        '<td><span class="tier-val tv-beg">'+getMake(s.key,'beg')+' makes</span></td>' +
+        '<td><span class="tier-val tv-int">'+getMake(s.key,'int')+' makes</span></td>' +
+        '<td><span class="tier-val tv-adv">'+getMake(s.key,'adv')+' makes</span></td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderFinishers() {
+    var container = document.getElementById('finisher-out');
+    container.innerHTML = '';
+
+    var finNote = document.getElementById('fin-make-note');
+    if (currentTier === 'all') {
+      finNote.textContent = 'Beg / Int / Adv per hand';
+    } else if (currentTier === 'beg') {
+      finNote.textContent = getMake('fin','beg') + ' makes each hand';
+    } else if (currentTier === 'int') {
+      finNote.textContent = getMake('fin','int') + ' makes each hand';
+    } else {
+      finNote.textContent = getMake('fin','adv') + ' makes each hand';
+    }
+
+    var spots = document.querySelectorAll('#finisher-spots .spot-item');
+    var hasAny = false;
+    spots.forEach(function(spotItem) {
+      var spotName = spotItem.querySelector('.spot-name').textContent;
+      var selectedMoves = spotItem.querySelectorAll('.move-item.on');
+      if (selectedMoves.length === 0) return;
+      hasAny = true;
+
+      var card = document.createElement('div');
+      card.className = 'drill-card';
+
+      var spotLabel = document.createElement('div');
+      spotLabel.className = 'drill-card-spot';
+      spotLabel.textContent = spotName;
+
+      var movesWrap = document.createElement('div');
+      movesWrap.className = 'drill-card-moves';
+
+      selectedMoves.forEach(function(m) {
+        var tag = document.createElement('span');
+        tag.className = 'move-tag';
+        tag.textContent = m.dataset.move;
+        movesWrap.appendChild(tag);
+      });
+
+      card.appendChild(spotLabel);
+      card.appendChild(movesWrap);
+      container.appendChild(card);
+    });
+
+    if (!hasAny) {
+      container.innerHTML = '<div class="empty-state">Select moves from the spots in the left panel.</div>';
+    }
+  }
+
+  function renderShooting() {
+    var container = document.getElementById('shooting-out');
+    container.innerHTML = '';
+
+    var shootNote = document.getElementById('shoot-make-note');
+    if (currentTier === 'all') {
+      shootNote.textContent = 'Beg / Int / Adv per spot';
+    } else if (currentTier === 'beg') {
+      shootNote.textContent = getMake('shoot','beg') + ' makes per spot';
+    } else if (currentTier === 'int') {
+      shootNote.textContent = getMake('shoot','int') + ' makes per spot';
+    } else {
+      shootNote.textContent = getMake('shoot','adv') + ' makes per spot';
+    }
+
+    var selected = document.querySelectorAll('#shooting-spots .shoot-spot-item.on');
+    if (selected.length === 0) {
+      container.innerHTML = '<div class="empty-state">Select shooting spots from the left panel.</div>';
+      return;
+    }
+
+    var card = document.createElement('div');
+    card.className = 'drill-card';
+
+    var movesWrap = document.createElement('div');
+    movesWrap.className = 'drill-card-moves shooting';
+
+    selected.forEach(function(s) {
+      var tag = document.createElement('span');
+      tag.className = 'move-tag';
+      tag.textContent = s.dataset.spot;
+      movesWrap.appendChild(tag);
+    });
+
+    card.appendChild(movesWrap);
+    container.appendChild(card);
+  }
+
+  // --- Get session data object ---
+  function getSessionData() {
+    var finishers = [];
+    document.querySelectorAll('#finisher-spots .spot-item').forEach(function(spotItem) {
+      var spotName = spotItem.querySelector('.spot-name').textContent;
+      var moves = [];
+      spotItem.querySelectorAll('.move-item.on').forEach(function(m){ moves.push(m.dataset.move); });
+      if (moves.length) finishers.push({ spot: spotName, moves: moves });
+    });
+
+    var shootingSpots = [];
+    document.querySelectorAll('#shooting-spots .shoot-spot-item.on').forEach(function(s){
+      shootingSpots.push(s.dataset.spot);
+    });
+
+    return {
+      tier: currentTier,
+      targets: {
+        form: { beg: getMake('form','beg'), int: getMake('form','int'), adv: getMake('form','adv') },
+        ft:   { beg: getMake('ft','beg'),   int: getMake('ft','int'),   adv: getMake('ft','adv') },
+        fin:  { beg: getMake('fin','beg'),  int: getMake('fin','int'),  adv: getMake('fin','adv') },
+        shoot:{ beg: getMake('shoot','beg'),int: getMake('shoot','int'),adv: getMake('shoot','adv') }
+      },
+      finishers: finishers,
+      shootingSpots: shootingSpots,
+      duration: document.getElementById('dur-sel').value
+    };
+  }
+
+  // --- Copy plain text ---
+  document.getElementById('copy-btn').addEventListener('click', function() {
+    var data = getSessionData();
+    var lines = [];
+    lines.push('AWS HOOPS — SKILLS SESSION');
+    lines.push('='.repeat(40));
+    lines.push('');
+    lines.push('TARGETS');
+    lines.push('-'.repeat(40));
+
+    var skillNames = { form:'Form Shooting', ft:'Free Throws', fin:'Finishers', shoot:'Shooting' };
+    ['form','ft','fin','shoot'].forEach(function(k) {
+      var t = data.targets[k];
+      lines.push(skillNames[k].padEnd(18) + ('Beg: '+t.beg+' makes').padEnd(20) + ('Int: '+t.int+' makes').padEnd(22) + 'Adv: '+t.adv+' makes');
+    });
+
+    if (data.finishers.length) {
+      lines.push('');
+      lines.push('FINISHERS');
+      lines.push('-'.repeat(40));
+      data.finishers.forEach(function(f, i) {
+        lines.push('');
+        lines.push('Drill '+(i+1)+' — '+f.spot);
+        lines.push(f.moves.join(', '));
+      });
+    }
+
+    if (data.shootingSpots.length) {
+      lines.push('');
+      lines.push('SHOOTING');
+      lines.push('-'.repeat(40));
+      lines.push('');
+      lines.push(data.shootingSpots.join(', '));
+    }
+
+    navigator.clipboard.writeText(lines.join('\n')).then(function() {
+      var btn = document.getElementById('copy-btn');
+      btn.textContent = 'COPIED!';
+      setTimeout(function(){ btn.textContent = 'Copy Text'; }, 2000);
+    });
+  });
+
+  // --- Save to library ---
+  document.getElementById('save-btn').addEventListener('click', function() {
+    var name = prompt('Session name:');
+    if (!name) return;
+    var lib = JSON.parse(localStorage.getItem(LIB_KEY)||'[]');
+    lib.push({ name: name, data: getSessionData(), ts: Date.now() });
+    localStorage.setItem(LIB_KEY, JSON.stringify(lib));
+    renderSaved();
+  });
+
+  // --- Clear ---
+  document.getElementById('clear-btn').addEventListener('click', function() {
+    document.querySelectorAll('#finisher-spots .move-item').forEach(function(m){ m.classList.remove('on'); });
+    document.querySelectorAll('#shooting-spots .shoot-spot-item').forEach(function(s){ s.classList.remove('on'); });
+    renderOutput();
+  });
+
+  // --- Add to plan ---
+  document.getElementById('add-plan-btn').addEventListener('click', function() {
+    var data = getSessionData();
+
+    var finSpots = data.finishers.map(function(f){ return f.spot; }).join(', ');
+    var shootSpots = data.shootingSpots.join(', ');
+    var nameParts = [];
+    if (finSpots) nameParts.push('Finishers: '+finSpots);
+    if (shootSpots) nameParts.push('Shooting: '+shootSpots);
+    var name = nameParts.length ? nameParts.join(' | ') : 'Individual Skills Session';
+
+    var dur = parseInt(data.duration);
+    var plan = JSON.parse(localStorage.getItem(PLAN_KEY)||'[]');
+    plan.push({ id: Date.now(), name: name, category:'Individual', mins: dur });
+    localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
+    renderPlan();
+
+    var btn = document.getElementById('add-plan-btn');
+    btn.textContent = 'Added!';
+    btn.style.background = 'var(--green)';
+    setTimeout(function(){ btn.textContent = '+ Add to Plan'; btn.style.background = ''; }, 1800);
+  });
+
+  // --- Render saved library ---
+  function renderSaved() {
+    var lib = JSON.parse(localStorage.getItem(LIB_KEY)||'[]');
+    var container = document.getElementById('saved-list');
+    container.innerHTML = '';
+    if (!lib.length) {
+      container.innerHTML = '<div style="font-size:11px;color:var(--muted);">No saved sessions.</div>';
+      return;
+    }
+    lib.forEach(function(item, idx) {
+      var row = document.createElement('div');
+      row.className = 'saved-item';
+      row.innerHTML = '<span class="saved-name">'+item.name+'</span><span class="saved-load" data-idx="'+idx+'">Load</span><span class="saved-del" data-idx="'+idx+'">✕</span>';
+      container.appendChild(row);
+    });
+    container.querySelectorAll('.saved-load').forEach(function(el) {
+      el.addEventListener('click', function() { loadSession(lib[parseInt(el.dataset.idx)].data); });
+    });
+    container.querySelectorAll('.saved-del').forEach(function(el) {
+      el.addEventListener('click', function() {
+        lib.splice(parseInt(el.dataset.idx),1);
+        localStorage.setItem(LIB_KEY, JSON.stringify(lib));
+        renderSaved();
+      });
+    });
+  }
+
+  // --- Load saved session ---
+  function loadSession(data) {
+    // reset moves
+    document.querySelectorAll('#finisher-spots .move-item').forEach(function(m){ m.classList.remove('on'); });
+    document.querySelectorAll('#shooting-spots .shoot-spot-item').forEach(function(s){ s.classList.remove('on'); });
+
+    // restore finishers
+    data.finishers.forEach(function(f) {
+      var spotItem = document.querySelector('#finisher-spots .spot-item[data-spot="'+f.spot.toLowerCase().replace(/\s+/g,'-')+'"]') ||
+        Array.from(document.querySelectorAll('#finisher-spots .spot-item')).find(function(el){
+          return el.querySelector('.spot-name').textContent === f.spot;
+        });
+      if (!spotItem) return;
+      spotItem.classList.add('open');
+      f.moves.forEach(function(mv) {
+        var m = Array.from(spotItem.querySelectorAll('.move-item')).find(function(el){ return el.dataset.move === mv; });
+        if (m) m.classList.add('on');
+      });
+    });
+
+    // restore shooting spots
+    data.shootingSpots.forEach(function(sp) {
+      var el = document.querySelector('#shooting-spots .shoot-spot-item[data-spot="'+sp+'"]');
+      if (el) el.classList.add('on');
+    });
+
+    // restore makes
+    if (data.targets) {
+      ['form','ft','fin','shoot'].forEach(function(k) {
+        ['beg','int','adv'].forEach(function(t) {
+          var inp = document.querySelector('.make-input[data-skill="'+k+'"][data-tier="'+t+'"]');
+          if (inp && data.targets[k]) inp.value = data.targets[k][t];
+        });
+      });
+    }
+
+    // tier
+    if (data.tier) {
+      document.querySelectorAll('.tier-btn').forEach(function(b){ b.classList.remove('active'); });
+      var tb = document.querySelector('.tier-btn[data-tier="'+data.tier+'"]');
+      if (tb) tb.classList.add('active');
+      currentTier = data.tier;
+    }
+
+    renderOutput();
+  }
+
+  // --- Render practice plan ---
+  function renderPlan() {
+    var plan = JSON.parse(localStorage.getItem(PLAN_KEY)||'[]');
+    var container = document.getElementById('plan-list');
+    container.innerHTML = '';
+    var total = 0;
+
+    plan.forEach(function(item, idx) {
+      total += (item.mins||0);
+      var row = document.createElement('div');
+      row.className = 'plan-item';
+      row.draggable = true;
+      row.dataset.idx = idx;
+      row.innerHTML =
+        '<span class="plan-drag-handle">⠿</span>' +
+        '<span class="plan-item-name">'+item.name+'</span>' +
+        '<span class="plan-item-dur">'+(item.mins||0)+'m</span>' +
+        '<span class="plan-item-remove" data-idx="'+idx+'">✕</span>';
+      container.appendChild(row);
+    });
+
+    document.getElementById('plan-total').textContent = total ? 'Total: '+total+' min' : '';
+
+    container.querySelectorAll('.plan-item-remove').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        plan.splice(parseInt(btn.dataset.idx),1);
+        localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
+        renderPlan();
+      });
+    });
+
+    // drag reorder
+    var dragged = null;
+    container.querySelectorAll('.plan-item').forEach(function(row) {
+      row.addEventListener('dragstart', function(){ dragged = row; setTimeout(function(){ row.style.opacity='0.4'; },0); });
+      row.addEventListener('dragend', function(){ row.style.opacity='1'; dragged=null; });
+      row.addEventListener('dragover', function(e){ e.preventDefault(); row.classList.add('drag-over'); });
+      row.addEventListener('dragleave', function(){ row.classList.remove('drag-over'); });
+      row.addEventListener('drop', function(e){
+        e.preventDefault();
+        row.classList.remove('drag-over');
+        if (!dragged||dragged===row) return;
+        var from = parseInt(dragged.dataset.idx);
+        var to = parseInt(row.dataset.idx);
+        var item = plan.splice(from,1)[0];
+        plan.splice(to,0,item);
+        localStorage.setItem(PLAN_KEY,JSON.stringify(plan));
+        renderPlan();
+      });
+    });
+  }
+
+  // --- Copy plan ---
+  document.getElementById('copy-plan-btn').addEventListener('click', function() {
+    var plan = JSON.parse(localStorage.getItem(PLAN_KEY)||'[]');
+    if (!plan.length) return;
+    var total = plan.reduce(function(sum,i){ return sum+(i.mins||0); },0);
+    var lines = ['AWS BASKETBALL — PRACTICE PLAN', '='.repeat(40), ''];
+    plan.forEach(function(item) {
+      lines.push('['+item.category+'] '+item.name+' — '+(item.mins||0)+' min');
+    });
+    lines.push('');
+    lines.push('Total: '+total+' min');
+    navigator.clipboard.writeText(lines.join('\n')).then(function(){
+      var btn = document.getElementById('copy-plan-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(function(){ btn.textContent = 'Copy Plan'; },2000);
+    });
+  });
+
+  // --- Clear plan ---
+  document.getElementById('clear-plan-btn').addEventListener('click', function() {
+    if (!confirm('Clear the practice plan?')) return;
+    localStorage.setItem(PLAN_KEY,'[]');
+    renderPlan();
+  });
+
+  // --- Init ---
+  renderOutput();
+  renderSaved();
+  renderPlan();
+
+});
+</script>
 </body>
 </html>
