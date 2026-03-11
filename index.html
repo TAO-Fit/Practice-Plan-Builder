@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Basketball — Practice Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d0d0d; --panel: #141414; --panel2: #1a1a1a;
+  --border: #2a2a2a; --border2: #333;
+  --accent: #f0a500; --accent2: #d49000;
+  --text: #e8e8e8; --muted: #666; --muted2: #888;
+  --blue: #4a9eff; --green: #4caf50; --red: #ff5555;
+  --radius: 5px; --nav-h: 52px;
+}
+body { font-family:'Barlow',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:13px; }
+
+/* NAV */
+.nav { position:fixed; top:0; left:0; right:0; z-index:100; height:var(--nav-h); background:#0a0a0a; border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 20px; gap:0; }
+.nav-brand { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:800; letter-spacing:1px; color:var(--accent); text-transform:uppercase; text-decoration:none; white-space:nowrap; margin-right:8px; }
+.nav-divider { width:1px; height:24px; background:var(--border); margin:0 12px; flex-shrink:0; }
+.nav-links { display:flex; align-items:center; gap:2px; flex:1; overflow-x:auto; }
+.nav-link { font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:600; letter-spacing:1px; color:var(--muted2); text-transform:uppercase; text-decoration:none; padding:6px 12px; border-radius:var(--radius); white-space:nowrap; transition:all 0.15s; border:1px solid transparent; }
+.nav-link:hover { color:var(--text); background:var(--panel2); }
+.nav-link.active { color:var(--accent); border-color:rgba(240,165,0,0.3); background:rgba(240,165,0,0.06); }
+
+.page { padding-top:var(--nav-h); }
+.section-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:600; letter-spacing:1.5px; color:var(--muted2); text-transform:uppercase; margin-bottom:7px; }
+.divider { height:1px; background:var(--border); }
+.btn-sm { padding:7px 14px; background:var(--panel2); border:1px solid var(--border2); color:var(--muted2); font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:600; letter-spacing:1px; cursor:pointer; border-radius:var(--radius); transition:all 0.15s; text-transform:uppercase; }
+.btn-sm:hover { border-color:#555; color:var(--text); }
+
+/* LAYOUT */
+.planner-layout { display:grid; grid-template-columns:1fr 340px; height:calc(100vh - var(--nav-h)); }
+
+/* LEFT — plan builder */
+.plan-main { padding:24px; overflow-y:auto; display:flex; flex-direction:column; gap:20px; }
+
+.plan-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.plan-title-block { display:flex; flex-direction:column; gap:6px; }
+.plan-type-row { display:flex; gap:6px; flex-wrap:wrap; }
+.type-btn { padding:5px 14px; background:var(--panel2); border:1px solid var(--border2); color:var(--muted2); font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:600; cursor:pointer; border-radius:var(--radius); transition:all 0.15s; }
+.type-btn:hover { border-color:#555; color:var(--text); }
+.type-btn.active { background:var(--accent); border-color:var(--accent); color:#000; }
+
+.plan-name-input { background:#111; border:1px solid var(--border2); color:var(--text); padding:8px 12px; border-radius:var(--radius); font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:700; width:100%; max-width:360px; }
+.plan-name-input:focus { outline:none; border-color:var(--accent); }
+.plan-name-input::placeholder { color:var(--muted); }
+
+.plan-meta { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+.plan-meta-item { font-size:12px; color:var(--muted2); }
+.plan-meta-item span { color:var(--accent); font-weight:600; font-family:'Barlow Condensed',sans-serif; font-size:14px; }
+
+/* Plan drill list */
+.plan-list { display:flex; flex-direction:column; gap:4px; }
+.plan-item { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); cursor:grab; user-select:none; transition:border-color 0.12s; }
+.plan-item:hover { border-color:#3a3a3a; }
+.plan-item.drag-over { border-color:var(--accent); background:rgba(240,165,0,0.04); }
+.plan-item-num { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; color:var(--muted); width:18px; flex-shrink:0; }
+.plan-item-handle { color:var(--muted); font-size:14px; flex-shrink:0; }
+.plan-item-info { flex:1; display:flex; flex-direction:column; gap:2px; }
+.plan-item-name { font-size:13px; font-weight:600; color:var(--text); }
+.plan-item-cat { font-size:10px; color:var(--muted2); font-family:'Barlow Condensed',sans-serif; letter-spacing:0.5px; text-transform:uppercase; }
+.plan-item-dur { font-size:12px; color:var(--muted2); white-space:nowrap; flex-shrink:0; }
+.plan-item-remove { color:var(--muted); cursor:pointer; font-size:12px; flex-shrink:0; padding:2px 4px; }
+.plan-item-remove:hover { color:var(--red); }
+
+.plan-empty { padding:32px; text-align:center; border:1px dashed var(--border2); border-radius:var(--radius); }
+.plan-empty-title { font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700; color:var(--muted); margin-bottom:8px; }
+.plan-empty-sub { font-size:12px; color:var(--muted); line-height:1.6; }
+
+/* Builder shortcuts */
+.builder-shortcuts { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; }
+.shortcut-card { padding:14px; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); text-decoration:none; display:flex; flex-direction:column; gap:6px; transition:all 0.15s; cursor:pointer; }
+.shortcut-card:hover { border-color:rgba(240,165,0,0.4); background:rgba(240,165,0,0.04); }
+.shortcut-icon { font-size:20px; }
+.shortcut-label { font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; color:var(--text); text-transform:uppercase; letter-spacing:0.5px; }
+.shortcut-sub { font-size:10px; color:var(--muted2); line-height:1.4; }
+
+/* RIGHT — summary */
+.plan-sidebar { background:var(--panel); border-left:1px solid var(--border); padding:20px; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+.sidebar-title { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }
+
+.time-block { background:var(--panel2); border:1px solid var(--border); border-radius:var(--radius); padding:14px; display:flex; flex-direction:column; gap:8px; }
+.time-total { font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:800; color:var(--accent); line-height:1; }
+.time-label { font-size:11px; color:var(--muted2); }
+.time-bar-wrap { height:6px; background:var(--border2); border-radius:3px; overflow:hidden; }
+.time-bar { height:100%; background:var(--accent); border-radius:3px; transition:width 0.3s; }
+
+.cat-breakdown { display:flex; flex-direction:column; gap:6px; }
+.cat-row { display:flex; align-items:center; gap:8px; }
+.cat-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.cat-name { flex:1; font-size:11px; color:var(--muted2); }
+.cat-time { font-size:11px; color:var(--text); font-family:'Barlow Condensed',sans-serif; font-weight:600; }
+
+.action-row { display:flex; gap:6px; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-brand" href="index.html">AWS Basketball</a>
+  <div class="nav-divider"></div>
+  <div class="nav-links">
+    <a class="nav-link active" href="index.html">Practice Planner</a>
+    <a class="nav-link" href="team-offense.html">Team Offense</a>
+    <a class="nav-link" href="team-defense.html">Team Defense</a>
+    <a class="nav-link" href="individual-skills.html">Individual Skills</a>
+    <a class="nav-link" href="competitive.html">Competitive</a>
+    <a class="nav-link" href="strength-conditioning.html">S&amp;C</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="planner-layout">
+
+    <!-- LEFT: Plan Builder -->
+    <div class="plan-main">
+
+      <div class="plan-header">
+        <div class="plan-title-block">
+          <div class="section-label">Session Name</div>
+          <input class="plan-name-input" id="plan-name" type="text" placeholder="e.g. Tuesday Practice">
+        </div>
+        <div>
+          <div class="section-label">Session Type</div>
+          <div class="plan-type-row">
+            <button class="type-btn active" data-type="practice">Practice</button>
+            <button class="type-btn" data-type="clinic">Clinic</button>
+            <button class="type-btn" data-type="camp">Camp</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="plan-meta">
+        <div class="plan-meta-item">Drills: <span id="meta-count">0</span></div>
+        <div class="plan-meta-item">Total time: <span id="meta-time">0 min</span></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div>
+        <div class="section-label" style="margin-bottom:10px;">Drill Plan</div>
+        <div id="plan-list">
+          <div class="plan-empty">
+            <div class="plan-empty-title">No drills added yet</div>
+            <div class="plan-empty-sub">Use the builders below to create drills.<br>Add them to this plan to build your session.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div>
+        <div class="section-label" style="margin-bottom:10px;">Go to Builder</div>
+        <div class="builder-shortcuts">
+          <a class="shortcut-card" href="team-offense.html">
+            <div class="shortcut-icon">⚡</div>
+            <div class="shortcut-label">Team Offense</div>
+            <div class="shortcut-sub">Drill builder with constraints</div>
+          </a>
+          <a class="shortcut-card" href="team-defense.html">
+            <div class="shortcut-icon">🛡</div>
+            <div class="shortcut-label">Team Defense</div>
+            <div class="shortcut-sub">Defensive concepts & drills</div>
+          </a>
+          <a class="shortcut-card" href="individual-skills.html">
+            <div class="shortcut-icon">🏀</div>
+            <div class="shortcut-label">Individual Skills</div>
+            <div class="shortcut-sub">Shooting, handles, finishing</div>
+          </a>
+          <a class="shortcut-card" href="competitive.html">
+            <div class="shortcut-icon">🔥</div>
+            <div class="shortcut-label">Competitive</div>
+            <div class="shortcut-sub">Individual & team competitions</div>
+          </a>
+          <a class="shortcut-card" href="strength-conditioning.html">
+            <div class="shortcut-icon">💪</div>
+            <div class="shortcut-label">S&amp;C</div>
+            <div class="shortcut-sub">Strength & conditioning</div>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Summary Sidebar -->
+    <div class="plan-sidebar">
+      <div class="sidebar-title">Session Summary</div>
+
+      <div class="time-block">
+        <div class="time-label">Total Time</div>
+        <div class="time-total" id="total-time-display">0 min</div>
+        <div class="time-bar-wrap">
+          <div class="time-bar" id="time-bar" style="width:0%"></div>
+        </div>
+        <div class="time-label" id="time-cap-label">of 90 min target</div>
+      </div>
+
+      <div>
+        <div class="section-label">By Category</div>
+        <div class="cat-breakdown" id="cat-breakdown">
+          <div style="font-size:11px;color:var(--muted);font-style:italic;">No drills yet</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="action-row">
+        <button class="btn-sm" id="copy-plan-btn" style="flex:1;">Copy Plan</button>
+        <button class="btn-sm" id="clear-plan-btn">Clear</button>
+      </div>
+
+      <div>
+        <div class="section-label">Target Duration</div>
+        <select id="target-sel" style="width:100%;background:#111;border:1px solid var(--border2);color:var(--text);padding:6px 8px;border-radius:var(--radius);font-family:'Barlow',sans-serif;font-size:12px;appearance:none;">
+          <option value="60">60 min — Practice</option>
+          <option value="90" selected>90 min — Practice</option>
+          <option value="120">120 min — Practice</option>
+          <option value="240">4 hrs — Clinic</option>
+          <option value="480">8 hrs — Clinic</option>
+          <option value="1440">1 Day — Camp</option>
+        </select>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+  var CAT_COLORS = {
+    'Team Offense':  '#f0a500',
+    'Team Defense':  '#4a9eff',
+    'Individual':    '#4caf50',
+    'Competitive':   '#e040fb',
+    'S&C':           '#ff5555',
+  };
+
+  var practicePlan = [];
+  var dragSrcIdx = -1;
+
+  function loadPlan() {
+    try {
+      var saved = localStorage.getItem('aws_bb_plan');
+      if (saved) practicePlan = JSON.parse(saved);
+    } catch(e) {}
+  }
+
+  function savePlan() {
+    try { localStorage.setItem('aws_bb_plan', JSON.stringify(practicePlan)); } catch(e) {}
+  }
+
+  function totalMins() {
+    return practicePlan.reduce(function(s,d){ return s+d.mins; }, 0);
+  }
+
+  function renderPlan() {
+    var el = document.getElementById('plan-list');
+    var total = totalMins();
+    var target = parseInt(document.getElementById('target-sel').value, 10);
+
+    // Meta
+    document.getElementById('meta-count').textContent = practicePlan.length;
+    var h = Math.floor(total/60), m = total%60;
+    document.getElementById('meta-time').textContent = h > 0 ? h+'h '+m+'m' : m+' min';
+    document.getElementById('total-time-display').textContent = h > 0 ? h+'h '+m+'m' : m+' min';
+    document.getElementById('time-bar').style.width = Math.min(100, Math.round(total/target*100))+'%';
+    document.getElementById('time-bar').style.background = total > target ? 'var(--red)' : 'var(--accent)';
+
+    // Category breakdown
+    var cats = {};
+    practicePlan.forEach(function(d){
+      cats[d.category] = (cats[d.category]||0) + d.mins;
+    });
+    var cbEl = document.getElementById('cat-breakdown');
+    if (!Object.keys(cats).length) {
+      cbEl.innerHTML = '<div style="font-size:11px;color:var(--muted);font-style:italic;">No drills yet</div>';
+    } else {
+      cbEl.innerHTML = '';
+      Object.keys(cats).forEach(function(cat){
+        var row = document.createElement('div');
+        row.className = 'cat-row';
+        var ch = Math.floor(cats[cat]/60), cm = cats[cat]%60;
+        var tStr = ch > 0 ? ch+'h '+cm+'m' : cm+' min';
+        row.innerHTML = '<div class="cat-dot" style="background:'+(CAT_COLORS[cat]||'#888')+'"></div>'+
+          '<span class="cat-name">'+cat+'</span>'+
+          '<span class="cat-time">'+tStr+'</span>';
+        cbEl.appendChild(row);
+      });
+    }
+
+    // Plan list
+    if (!practicePlan.length) {
+      el.innerHTML = '<div class="plan-empty">'+
+        '<div class="plan-empty-title">No drills added yet</div>'+
+        '<div class="plan-empty-sub">Use the builders below to create drills.<br>Add them to this plan to build your session.</div>'+
+        '</div>';
+      return;
+    }
+
+    el.innerHTML = '';
+    practicePlan.forEach(function(d, i) {
+      var item = document.createElement('div');
+      item.className = 'plan-item';
+      item.draggable = true;
+      var dm = Math.floor(d.mins/60), ds = d.mins%60;
+      var dStr = dm > 0 ? dm+'h '+ds+'m' : d.mins+' min';
+      item.innerHTML =
+        '<span class="plan-item-num">'+(i+1)+'</span>'+
+        '<span class="plan-item-handle">⠿</span>'+
+        '<div class="plan-item-info">'+
+          '<div class="plan-item-name">'+d.name+'</div>'+
+          '<div class="plan-item-cat" style="color:'+(CAT_COLORS[d.category]||'#888')+'">'+d.category+'</div>'+
+        '</div>'+
+        '<span class="plan-item-dur">'+dStr+'</span>'+
+        '<span class="plan-item-remove" data-i="'+i+'">✕</span>';
+
+      item.addEventListener('dragstart', function(){ dragSrcIdx=i; item.style.opacity='0.5'; });
+      item.addEventListener('dragend',   function(){ item.style.opacity='1'; });
+      item.addEventListener('dragover',  function(e){ e.preventDefault(); item.classList.add('drag-over'); });
+      item.addEventListener('dragleave', function(){ item.classList.remove('drag-over'); });
+      item.addEventListener('drop', function(e){
+        e.preventDefault(); item.classList.remove('drag-over');
+        if (dragSrcIdx<0||dragSrcIdx===i) return;
+        var moved=practicePlan.splice(dragSrcIdx,1)[0];
+        practicePlan.splice(i,0,moved);
+        dragSrcIdx=-1;
+        savePlan(); renderPlan();
+      });
+      item.querySelector('.plan-item-remove').addEventListener('click', function(e){
+        e.stopPropagation();
+        practicePlan.splice(i,1);
+        savePlan(); renderPlan();
+      });
+      el.appendChild(item);
+    });
+  }
+
+  // Session type buttons
+  document.querySelectorAll('.type-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.type-btn').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+    });
+  });
+
+  document.getElementById('target-sel').addEventListener('change', renderPlan);
+
+  document.getElementById('clear-plan-btn').addEventListener('click', function(){
+    if (!practicePlan.length) return;
+    practicePlan = [];
+    savePlan(); renderPlan();
+  });
+
+  document.getElementById('copy-plan-btn').addEventListener('click', function(){
+    if (!practicePlan.length) return;
+    var total = totalMins();
+    var h = Math.floor(total/60), m = total%60;
+    var tStr = h>0?h+'h '+m+'m':m+' min';
+    var sessionName = document.getElementById('plan-name').value || 'Practice Plan';
+    var txt = 'AWS Basketball — '+sessionName+'\n';
+    txt += 'Total time: '+tStr+' | '+practicePlan.length+' drill'+(practicePlan.length>1?'s':'')+'\n';
+    txt += '─────────────────────────────────\n\n';
+    practicePlan.forEach(function(d,i){
+      txt += (i+1)+'. '+d.name+' ['+d.category+']\n';
+      txt += '   Duration: '+d.reps+'\n\n';
+      if (d.setup) {
+        txt += '   SETUP\n';
+        d.setup.split('\n').forEach(function(l){ txt+='   '+l+'\n'; });
+        txt += '\n';
+      }
+      if (d.scoring) {
+        txt += '   SCORING / CONSTRAINT\n';
+        d.scoring.split('\n').forEach(function(l){ txt+='   '+l+'\n'; });
+        txt += '\n';
+      }
+    });
+    navigator.clipboard.writeText(txt.trim()).then(function(){
+      var btn = document.getElementById('copy-plan-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(function(){ btn.textContent = 'Copy Plan'; }, 1800);
+    });
+  });
+
+  loadPlan();
+  renderPlan();
+
+});
+</script>
+</body>
+</html>
